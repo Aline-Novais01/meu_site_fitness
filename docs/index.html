@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meu Diário Fitness - Aline</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1 class="main-title">Treino & Receitas</h1>
+        <div class="tabs-container">
+            <button class="tab-btn active" onclick="showTab('tarefas')">Tarefas</button>
+            <button class="tab-btn" onclick="showTab('fitness')">Calendário Fitness</button>
+        </div>
+        <div class="content-box">
+            <div id="tarefas" class="tab-content">
+                <input type="text" id="taskInput" placeholder="O que fazer hoje?">
+                <button class="add-btn" onclick="addTask()">Adicionar</button>
+                <ul id="taskList"></ul>
+            </div>
+            <div id="fitness" class="tab-content" style="display:none;">
+                <div id="calendar-grid" class="calendar-grid"></div>
+                <div id="registro-dia" class="registro-container" style="display:none;">
+                    <h4 id="data-selecionada"></h4>
+                    <textarea id="input-treino" placeholder="💪 Descreva seu treino..."></textarea>
+                    <textarea id="input-receita" placeholder="🥗 O que você comeu?"></textarea>
+                    <button class="save-btn" onclick="saveFitnessData()">Salvar no Diário</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
