@@ -1,10 +1,11 @@
-body {
-    background-image: url('fundo.jpg'); /* Nome exato que você deu ao arquivo */
+bbody {
+    /* O navegador entra na pasta imagens e procura o arquivo fundo.jpg */
+    background-image: url('imagens/fundo.jpg') !important; 
     background-size: cover;
     background-attachment: fixed;
     background-position: center;
     background-repeat: no-repeat;
-    background-color: #fce4ec; /* Cor de fundo caso a imagem falhe */
+    background-color: #fce4ec; /* Cor rosa que você está vendo agora */
     font-family: 'Segoe UI', sans-serif;
     display: flex;
     justify-content: center;
