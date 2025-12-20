@@ -29,7 +29,7 @@
         <div class="content-box">
             <div id="tarefas" class="tab-content">
                 <div class="input-group">
-                    <input type="text" id="taskInput" placeholder="Nova tarefa com emoji... 🌸">
+                    <input type="text" id="taskInput" placeholder="Nova tarefa... 🌸">
                     <button class="add-btn" onclick="addTask()">Adicionar</button>
                 </div>
                 <ul id="taskList"></ul>
@@ -38,37 +38,37 @@
             <div id="calendario" class="tab-content" style="display:none;">
                 <div class="calendar-header">
                     <button onclick="changeMonth(-1)">◀</button>
-                    <h3 id="monthDisplay">Mês Ano</h3>
+                    <h3 id="monthDisplay"></h3>
                     <button onclick="changeMonth(1)">▶</button>
                 </div>
-                <select id="categorySelect" onchange="handleCategoryChange()">
-    </select>
-                    <option value="treino">💪 Treino</option>
-                    <option value="estudo">📚 Estudo</option>
-                    <option value="leitura">📖 Leitura</option>
-                </select>
+
+                <div class="categories-wrapper">
+                    <div id="categoryList" class="category-list-buttons"></div>
+                    <button class="add-cat-btn" onclick="addNewCategory()">+ Nova</button>
+                </div>
+
                 <div id="calendar-grid" class="calendar-grid"></div>
 
-                <div id="registro-dia" class="registro-container" style="display:none; border-top: 2px solid #ddd; margin-top: 15px;">
+                <div id="registro-dia" class="registro-container" style="display:none;">
                     <h4 id="data-selecionada"></h4>
                     <select id="dayStatus">
                         <option value="none">⚪ Pendente</option>
                         <option value="done">✅ Concluído</option>
                         <option value="fail">❌ Não Concluído</option>
                     </select>
-                    <textarea id="input-detalhes" placeholder="Notas e emojis... 📝"></textarea>
+                    <textarea id="input-detalhes" placeholder="Notas... 📝"></textarea>
                     <button class="save-btn" onclick="saveDayData()">Salvar</button>
                 </div>
             </div>
 
             <div id="receitas" class="tab-content" style="display:none;">
-    <div class="input-group" style="display: flex; flex-direction: column; gap: 10px;">
-        <input type="text" id="recipeTitle" placeholder="Nome da Receita (ex: Panqueca) 🥞">
-        <textarea id="recipeIngredients" placeholder="Ingredientes (ex: 2 ovos, 1 chávena de farinha...) 📝"></textarea>
-        <button class="add-btn" onclick="addRecipe()">Criar Post-it</button>
-    </div>
-    <div id="postit-container" class="postit-container"></div>
-</div>
+                <div class="input-group" style="display: flex; flex-direction: column; gap: 8px;">
+                    <input type="text" id="recipeTitle" placeholder="Nome da Receita 🥞">
+                    <textarea id="recipeIngredients" placeholder="Ingredientes... 📝" style="height: 80px;"></textarea>
+                    <button class="add-btn" onclick="addRecipe()">Criar Post-it</button>
+                </div>
+                <div id="postit-container" class="postit-container"></div>
+            </div>
         </div>
     </div>
     <script src="script.js"></script>

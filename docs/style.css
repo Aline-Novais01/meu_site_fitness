@@ -1,45 +1,50 @@
 body {
-    /* Agora procurando o arquivo imagem.jpg na pasta principal */
-    background-image: url('imagem.jpg') !important; 
+    background-image: url('fundo.jpg') !important; 
     background-size: cover;
     background-attachment: fixed;
     background-position: center;
     background-repeat: no-repeat;
     background-color: #fce4ec;
     font-family: 'Segoe UI', sans-serif;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    min-height: 100vh;
-    margin: 0;
+    display: flex; justify-content: center; align-items: center;
+    min-height: 100vh; margin: 0;
 }
 .container { width: 95%; max-width: 500px; margin: 20px 0; }
 .main-title { color: #4b0082; text-align: center; background: rgba(255,255,255,0.8); border-radius: 15px; padding: 15px; }
 
-.water-tracker { background: rgba(255,255,255,0.9); padding: 15px; border-radius: 15px; margin-bottom: 15px; text-align: center; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+/* Água */
+.water-tracker { background: rgba(255,255,255,0.9); padding: 15px; border-radius: 15px; margin-bottom: 15px; text-align: center; }
 .water-controls button { padding: 10px 20px; font-size: 1.2rem; cursor: pointer; border: none; background: #2196F3; color: white; border-radius: 8px; }
 
+/* Tabs */
 .tabs-container { display: flex; background: #fff; border-radius: 15px 15px 0 0; overflow: hidden; }
-.tab-btn { flex: 1; padding: 12px 5px; border: none; cursor: pointer; font-weight: bold; background: #f0f0f0; font-size: 0.9rem; }
+.tab-btn { flex: 1; padding: 12px; border: none; cursor: pointer; font-weight: bold; background: #f0f0f0; }
 .tab-btn.active { background: white; color: #e91e63; border-bottom: 4px solid #e91e63; }
-.content-box { background: rgba(255, 255, 255, 0.95); padding: 20px; border-radius: 0 0 15px 15px; min-height: 350px; }
+.content-box { background: rgba(255, 255, 255, 0.95); padding: 20px; border-radius: 0 0 15px 15px; min-height: 400px; }
 
-/* Calendário Real */
+/* Estilo dos Botões de Categoria com X */
+.categories-wrapper { margin-bottom: 15px; }
+.category-list-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.cat-item { 
+    background: #f0f0f0; border: 1px solid #ddd; padding: 6px 12px; 
+    border-radius: 20px; display: flex; align-items: center; cursor: pointer; font-size: 0.9rem;
+}
+.cat-item.active { background: #e91e63; color: white; border-color: #e91e63; }
+.delete-cat-x { margin-left: 8px; color: #ff4444; font-weight: bold; padding: 0 4px; }
+.add-cat-btn { background: #4b0082; color: white; border: none; padding: 6px 12px; border-radius: 20px; cursor: pointer; font-size: 0.8rem; }
+
+/* Calendário */
 .calendar-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
 .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
-.calendar-day { padding: 8px; background: white; border: 1px solid #eee; text-align: center; cursor: pointer; border-radius: 5px; font-size: 0.8rem; }
+.calendar-day { padding: 10px 5px; background: white; border: 1px solid #eee; text-align: center; cursor: pointer; border-radius: 5px; font-size: 0.8rem; }
 .calendar-day.completed { background: #4CAF50 !important; color: white; }
 .calendar-day.failed { background: #f44336 !important; color: white; }
-.calendar-day.today { border: 2px solid #e91e63; font-weight: bold; }
 
 /* Post-its */
 .postit-container { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 15px; }
-.postit { background: #fff3a3; padding: 15px; border-radius: 5px; box-shadow: 3px 3px 7px rgba(0,0,0,0.2); transform: rotate(-2deg); min-height: 100px; position: relative; }
-.postit:nth-child(even) { background: #ffc2d1; transform: rotate(2deg); }
-.delete-postit { position: absolute; top: 2px; right: 5px; cursor: pointer; color: red; font-weight: bold; }
+.postit { background: #fff3a3; padding: 12px; border-radius: 5px; box-shadow: 2px 2px 5px rgba(0,0,0,0.1); position: relative; min-height: 80px; }
+.delete-postit { position: absolute; top: 2px; right: 5px; cursor: pointer; color: red; }
 
 /* Gerais */
-.task-item { display: flex; align-items: center; justify-content: space-between; background: white; padding: 10px; border-radius: 8px; margin-bottom: 5px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
-.delete-btn { background: #ff4444; color: white; border: none; padding: 5px 8px; border-radius: 5px; cursor: pointer; }
-textarea, input[type="text"], select { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #ddd; margin-top: 5px; box-sizing: border-box; }
-.save-btn, .add-btn { width: 100%; padding: 12px; background: #e91e63; color: white; border: none; border-radius: 8px; cursor: pointer; margin-top: 10px; font-weight: bold; }
+textarea, input[type="text"] { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #ddd; box-sizing: border-box; }
+.add-btn, .save-btn { width: 100%; padding: 12px; background: #e91e63; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; margin-top: 10px; }
