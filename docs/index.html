@@ -3,61 +3,69 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Meu Painel Pessoal - Aline</title>
+    <title>Meu Dia a Dia - Aline</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <div class="container">
-        <h1 class="main-title">Meu Painel Pessoal</h1>
+        <h1 class="main-title">✨ Meu Dia a Dia ✨</h1>
 
         <div class="water-tracker">
-            <h3>💧 Hidratação (Copos 250ml)</h3>
+            <h3>💧 Hidratação</h3>
             <div class="water-controls">
                 <button onclick="changeWater(-1)">-</button>
                 <span id="water-ml">0</span> ml
                 <button onclick="changeWater(1)">+</button>
             </div>
-            <p><small id="water-count">0</small> copos tomados</p>
+            <p><small id="water-count">0</small> copos de 250ml</p>
         </div>
         
         <div class="tabs-container">
-            <button class="tab-btn active" onclick="showTab('tarefas')">Tarefas</button>
-            <button class="tab-btn" onclick="showTab('calendario')">Calendários</button>
+            <button class="tab-btn active" onclick="showTab('tarefas')">📝 Tarefas</button>
+            <button class="tab-btn" onclick="showTab('calendario')">📅 Calendário</button>
+            <button class="tab-btn" onclick="showTab('receitas')">🍳 Receitas</button>
         </div>
 
         <div class="content-box">
             <div id="tarefas" class="tab-content">
                 <div class="input-group">
-                    <input type="text" id="taskInput" placeholder="Nova tarefa...">
+                    <input type="text" id="taskInput" placeholder="Nova tarefa com emoji... 🌸">
                     <button class="add-btn" onclick="addTask()">Adicionar</button>
                 </div>
                 <ul id="taskList"></ul>
             </div>
 
             <div id="calendario" class="tab-content" style="display:none;">
-                <label>Escolha a categoria:</label>
-                <select id="categorySelect" onchange="generateCalendar()">
+                <div class="calendar-header">
+                    <button onclick="changeMonth(-1)">◀</button>
+                    <h3 id="monthDisplay">Mês Ano</h3>
+                    <button onclick="changeMonth(1)">▶</button>
+                </div>
+                <select id="categorySelect" onchange="renderCalendar()">
                     <option value="treino">💪 Treino</option>
                     <option value="estudo">📚 Estudo</option>
                     <option value="leitura">📖 Leitura</option>
-                    <option value="receita">🥗 Receitas</option>
                 </select>
-
                 <div id="calendar-grid" class="calendar-grid"></div>
 
-                <div id="registro-dia" class="registro-container" style="display:none;">
+                <div id="registro-dia" class="registro-container" style="display:none; border-top: 2px solid #ddd; margin-top: 15px;">
                     <h4 id="data-selecionada"></h4>
-                    <div class="status-options">
-                        <label>Status:</label>
-                        <select id="dayStatus">
-                            <option value="none">Pendente</option>
-                            <option value="done">✅ Concluído</option>
-                            <option value="fail">❌ Não Concluído</option>
-                        </select>
-                    </div>
-                    <textarea id="input-detalhes" placeholder="Notas sobre hoje..."></textarea>
-                    <button class="save-btn" onclick="saveDayData()">Salvar Registro</button>
+                    <select id="dayStatus">
+                        <option value="none">⚪ Pendente</option>
+                        <option value="done">✅ Concluído</option>
+                        <option value="fail">❌ Não Concluído</option>
+                    </select>
+                    <textarea id="input-detalhes" placeholder="Notas e emojis... 📝"></textarea>
+                    <button class="save-btn" onclick="saveDayData()">Salvar</button>
                 </div>
+            </div>
+
+            <div id="receitas" class="tab-content" style="display:none;">
+                <div class="input-group">
+                    <input type="text" id="recipeInput" placeholder="Nome da receita... 🍲">
+                    <button class="add-btn" onclick="addRecipe()">Criar Post-it</button>
+                </div>
+                <div id="postit-container" class="postit-container"></div>
             </div>
         </div>
     </div>

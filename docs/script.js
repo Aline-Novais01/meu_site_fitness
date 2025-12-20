@@ -1,10 +1,25 @@
-let selectedDay = null;
+let currentMonth = new Date().getMonth();
+let currentYear = new Date().getFullYear();
+let selectedDateKey = null;
 
-// CARREGAR DADOS AO INICIAR
 window.onload = () => {
     loadTasks();
+    loadRecipes();
     updateWaterDisplay();
+    renderCalendar();
 };
+
+// --- ÁGUA ---
+let waterCount = parseInt(localStorage.getItem('waterCount')) || 0;
+function changeWater(val) {
+    waterCount = Math.max(0, waterCount + val);
+    localStorage.setItem('waterCount', waterCount);
+    updateWaterDisplay();
+}
+function updateWaterDisplay() {
+    document.getElementById('water-count').innerText = waterCount;
+    document.getElementById('water-ml').innerText = waterCount * 250;
+}
 
 // --- TAREFAS ---
 function addTask() {
@@ -16,109 +31,116 @@ function addTask() {
     input.value = '';
     loadTasks();
 }
-
 function loadTasks() {
-    const taskList = document.getElementById('taskList');
-    taskList.innerHTML = '';
+    const list = document.getElementById('taskList');
+    list.innerHTML = '';
     const tasks = JSON.parse(localStorage.getItem('myTasks')) || [];
-    tasks.forEach((task, index) => {
+    tasks.forEach((t, i) => {
         const li = document.createElement('li');
-        li.className = `task-item ${task.done ? 'done' : ''}`;
-        li.innerHTML = `
-            <input type="checkbox" ${task.done ? 'checked' : ''} onchange="toggleTask(${index})">
-            <span class="task-text">${task.text}</span>
-            <button class="delete-btn" onclick="deleteTask(${index})">X</button>
-        `;
-        taskList.appendChild(li);
+        li.className = 'task-item';
+        li.innerHTML = `<input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask(${i})">
+                        <span style="${t.done ? 'text-decoration:line-through' : ''}">${t.text}</span>
+                        <button class="delete-btn" onclick="deleteTask(${i})">🗑️</button>`;
+        list.appendChild(li);
     });
 }
-
-function toggleTask(index) {
-    const tasks = JSON.parse(localStorage.getItem('myTasks'));
-    tasks[index].done = !tasks[index].done;
-    localStorage.setItem('myTasks', JSON.stringify(tasks));
+function toggleTask(i) {
+    const t = JSON.parse(localStorage.getItem('myTasks'));
+    t[i].done = !t[i].done;
+    localStorage.setItem('myTasks', JSON.stringify(t));
+    loadTasks();
+}
+function deleteTask(i) {
+    const t = JSON.parse(localStorage.getItem('myTasks'));
+    t.splice(i, 1);
+    localStorage.setItem('myTasks', JSON.stringify(t));
     loadTasks();
 }
 
-function deleteTask(index) {
-    const tasks = JSON.parse(localStorage.getItem('myTasks'));
-    tasks.splice(index, 1);
-    localStorage.setItem('myTasks', JSON.stringify(tasks));
-    loadTasks();
-}
-
-// --- ÁGUA (250ml) ---
-let waterCount = parseInt(localStorage.getItem('waterCount')) || 0;
-function changeWater(val) {
-    waterCount = Math.max(0, waterCount + val);
-    localStorage.setItem('waterCount', waterCount);
-    updateWaterDisplay();
-}
-
-function updateWaterDisplay() {
-    const mlElement = document.getElementById('water-ml'); // Verifica se o ID é este
-    const countElement = document.getElementById('water-count');
-    
-    if (mlElement && countElement) {
-        countElement.innerText = waterCount;
-        mlElement.innerText = waterCount * 250; // Faz o cálculo de 250ml
-    }
-}
-
-// --- CALENDÁRIO ---
-function showTab(tabId) {
-    document.querySelectorAll('.tab-content').forEach(t => t.style.display = 'none');
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-    document.getElementById(tabId).style.display = 'block';
-    event.currentTarget.classList.add('active');
-    if(tabId === 'calendario') generateCalendar();
-}
-
-function generateCalendar() {
-    const category = document.getElementById('categorySelect').value;
+// --- CALENDÁRIO REAL ---
+function renderCalendar() {
     const grid = document.getElementById('calendar-grid');
+    const monthDisplay = document.getElementById('monthDisplay');
     grid.innerHTML = '';
-    for (let i = 1; i <= 31; i++) {
-        const day = document.createElement('div');
-        day.className = 'calendar-day';
-        const data = JSON.parse(localStorage.getItem(`${category}-${i}`));
-        if (data) {
-            if (data.status === 'done') day.classList.add('completed');
-            if (data.status === 'fail') day.classList.add('failed');
-        }
-        day.innerText = i;
-        day.onclick = () => openDay(i, category);
-        grid.appendChild(day);
+    
+    const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+    const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+    const monthsNames = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
+    
+    monthDisplay.innerText = `${monthsNames[currentMonth]} ${currentYear}`;
+    const category = document.getElementById('categorySelect').value;
+
+    for (let i = 0; i < firstDay; i++) { grid.appendChild(document.createElement('div')); }
+
+    for (let day = 1; day <= daysInMonth; day++) {
+        const dayEl = document.createElement('div');
+        dayEl.className = 'calendar-day';
+        const dateKey = `${currentYear}-${currentMonth}-${day}`;
+        const data = JSON.parse(localStorage.getItem(`${category}-${dateKey}`));
+        
+        if (data?.status === 'done') dayEl.classList.add('completed');
+        if (data?.status === 'fail') dayEl.classList.add('failed');
+        if (new Date().getDate() === day && new Date().getMonth() === currentMonth) dayEl.classList.add('today');
+
+        dayEl.innerText = day;
+        dayEl.onclick = () => openDay(dateKey, day, category);
+        grid.appendChild(dayEl);
     }
 }
-
-function openDay(dia, cat) {
-    selectedDay = dia;
+function changeMonth(val) {
+    currentMonth += val;
+    if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+    if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+    renderCalendar();
+}
+function openDay(key, day, cat) {
+    selectedDateKey = key;
     document.getElementById('registro-dia').style.display = 'block';
-    document.getElementById('data-selecionada').innerText = `${cat.toUpperCase()} - Dia ${dia}`;
-    const data = JSON.parse(localStorage.getItem(`${cat}-${dia}`)) || { status: 'none', note: '' };
+    document.getElementById('data-selecionada').innerText = `Dia ${day} - ${cat.toUpperCase()}`;
+    const data = JSON.parse(localStorage.getItem(`${cat}-${key}`)) || { status: 'none', note: '' };
     document.getElementById('dayStatus').value = data.status;
     document.getElementById('input-detalhes').value = data.note;
 }
-
 function saveDayData() {
-    const category = document.getElementById('categorySelect').value;
-    const statusValue = document.getElementById('dayStatus').value;
-    const noteValue = document.getElementById('input-detalhes').value;
+    const cat = document.getElementById('categorySelect').value;
+    const data = { status: document.getElementById('dayStatus').value, note: document.getElementById('input-detalhes').value };
+    localStorage.setItem(`${cat}-${selectedDateKey}`, JSON.stringify(data));
+    renderCalendar();
+    alert("Salvo! ✨");
+}
 
-    if (!selectedDay) {
-        alert("Por favor, clique em um dia do calendário primeiro!");
-        return;
-    }
+// --- RECEITAS (POST-ITS) ---
+function addRecipe() {
+    const input = document.getElementById('recipeInput');
+    if (!input.value) return;
+    const recipes = JSON.parse(localStorage.getItem('myRecipes')) || [];
+    recipes.push(input.value);
+    localStorage.setItem('myRecipes', JSON.stringify(recipes));
+    input.value = '';
+    loadRecipes();
+}
+function loadRecipes() {
+    const container = document.getElementById('postit-container');
+    container.innerHTML = '';
+    const recipes = JSON.parse(localStorage.getItem('myRecipes')) || [];
+    recipes.forEach((r, i) => {
+        const div = document.createElement('div');
+        div.className = 'postit';
+        div.innerHTML = `<span class="delete-postit" onclick="deleteRecipe(${i})">✖</span>${r}`;
+        container.appendChild(div);
+    });
+}
+function deleteRecipe(i) {
+    const r = JSON.parse(localStorage.getItem('myRecipes'));
+    r.splice(i, 1);
+    localStorage.setItem('myRecipes', JSON.stringify(r));
+    loadRecipes();
+}
 
-    const data = {
-        status: statusValue,
-        note: noteValue
-    };
-
-    // Salva no LocalStorage
-    localStorage.setItem(`${category}-${selectedDay}`, JSON.stringify(data));
-    
-    alert("Salvo com sucesso!");
-    generateCalendar(); // Atualiza as cores (verde/vermelho) imediatamente
+// --- NAVEGAÇÃO ---
+function showTab(id) {
+    document.querySelectorAll('.tab-content').forEach(t => t.style.display = 'none');
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).style.display = 'block';
+    event.currentTarget.classList.add('active');
 }
