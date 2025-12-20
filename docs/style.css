@@ -1,5 +1,5 @@
 body {
-    background-image: url('imagens/urso.jpg'); /* Tente 'Mickey.webp' se não funcionar */
+    background-image: url('imagens/urso'); /* Verifique se é .jpg ou .jpeg */
     background-size: cover;
     background-attachment: fixed;
     background-position: center;
