@@ -1,6 +1,6 @@
 body {
     background-color: #f0f2f5; /* Cor de fundo caso a imagem não carregue */
-    background-image: url('imagens/urso.jpg'); 
+    background-image: url('imagens/urso'); 
     background-size: cover;
     background-attachment: fixed;
     background-position: center;
