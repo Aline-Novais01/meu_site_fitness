@@ -2,14 +2,16 @@ let currentMonth = new Date().getMonth();
 let currentYear = new Date().getFullYear();
 let selectedDateKey = null;
 
+// Função que inicia tudo ao abrir a página
 window.onload = () => {
     loadTasks();
     loadRecipes();
+    loadCategories(); // Carrega suas categorias personalizadas
     updateWaterDisplay();
     renderCalendar();
 };
 
-// --- ÁGUA ---
+// --- ÁGUA (250ml) ---
 let waterCount = parseInt(localStorage.getItem('waterCount')) || 0;
 function changeWater(val) {
     waterCount = Math.max(0, waterCount + val);
@@ -19,6 +21,44 @@ function changeWater(val) {
 function updateWaterDisplay() {
     document.getElementById('water-count').innerText = waterCount;
     document.getElementById('water-ml').innerText = waterCount * 250;
+}
+
+// --- CATEGORIAS PERSONALIZADAS ---
+function loadCategories() {
+    const select = document.getElementById('categorySelect');
+    const savedCats = JSON.parse(localStorage.getItem('customCategories')) || ["treino", "estudo", "leitura"];
+    
+    // Limpa e recarrega as opções
+    select.innerHTML = '';
+    savedCats.forEach(cat => {
+        const opt = document.createElement('option');
+        opt.value = cat.toLowerCase();
+        opt.innerText = cat.charAt(0).toUpperCase() + cat.slice(1);
+        select.appendChild(opt);
+    });
+
+    // Opção especial para adicionar nova
+    const addOpt = document.createElement('option');
+    addOpt.value = "ADD_NEW";
+    addOpt.innerText = "➕ Adicionar Nova Categoria";
+    select.appendChild(addOpt);
+}
+
+function handleCategoryChange() {
+    const select = document.getElementById('categorySelect');
+    if (select.value === "ADD_NEW") {
+        const newCat = prompt("Qual o nome da nova categoria? (ex: Academia)");
+        if (newCat) {
+            const savedCats = JSON.parse(localStorage.getItem('customCategories')) || ["treino", "estudo", "leitura"];
+            savedCats.push(newCat);
+            localStorage.setItem('customCategories', JSON.stringify(savedCats));
+            loadCategories();
+            select.value = newCat.toLowerCase();
+        } else {
+            select.value = "treino";
+        }
+    }
+    renderCalendar();
 }
 
 // --- TAREFAS ---
@@ -37,9 +77,9 @@ function loadTasks() {
     const tasks = JSON.parse(localStorage.getItem('myTasks')) || [];
     tasks.forEach((t, i) => {
         const li = document.createElement('li');
-        li.className = 'task-item';
+        li.className = `task-item ${t.done ? 'done' : ''}`;
         li.innerHTML = `<input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask(${i})">
-                        <span style="${t.done ? 'text-decoration:line-through' : ''}">${t.text}</span>
+                        <span class="task-text">${t.text}</span>
                         <button class="delete-btn" onclick="deleteTask(${i})">🗑️</button>`;
         list.appendChild(li);
     });
@@ -61,8 +101,9 @@ function deleteTask(i) {
 function renderCalendar() {
     const grid = document.getElementById('calendar-grid');
     const monthDisplay = document.getElementById('monthDisplay');
+    if (!grid || !monthDisplay) return;
+
     grid.innerHTML = '';
-    
     const firstDay = new Date(currentYear, currentMonth, 1).getDay();
     const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
     const monthsNames = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
@@ -80,8 +121,7 @@ function renderCalendar() {
         
         if (data?.status === 'done') dayEl.classList.add('completed');
         if (data?.status === 'fail') dayEl.classList.add('failed');
-        if (new Date().getDate() === day && new Date().getMonth() === currentMonth) dayEl.classList.add('today');
-
+        
         dayEl.innerText = day;
         dayEl.onclick = () => openDay(dateKey, day, category);
         grid.appendChild(dayEl);
@@ -106,7 +146,7 @@ function saveDayData() {
     const data = { status: document.getElementById('dayStatus').value, note: document.getElementById('input-detalhes').value };
     localStorage.setItem(`${cat}-${selectedDateKey}`, JSON.stringify(data));
     renderCalendar();
-    alert("Salvo! ✨");
+    alert("Salvo com sucesso! ✨");
 }
 
 // --- RECEITAS (POST-ITS) ---
@@ -121,12 +161,13 @@ function addRecipe() {
 }
 function loadRecipes() {
     const container = document.getElementById('postit-container');
+    if (!container) return;
     container.innerHTML = '';
     const recipes = JSON.parse(localStorage.getItem('myRecipes')) || [];
     recipes.forEach((r, i) => {
         const div = document.createElement('div');
         div.className = 'postit';
-        div.innerHTML = `<span class="delete-postit" onclick="deleteRecipe(${i})">✖</span>${r}`;
+        div.innerHTML = `<span class="delete-postit" onclick="deleteRecipe(${i})">✖</span> ${r}`;
         container.appendChild(div);
     });
 }
