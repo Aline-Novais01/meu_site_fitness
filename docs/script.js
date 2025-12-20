@@ -151,31 +151,53 @@ function saveDayData() {
 
 // --- RECEITAS (POST-ITS) ---
 function addRecipe() {
-    const input = document.getElementById('recipeInput');
-    if (!input.value) return;
+    const titleInput = document.getElementById('recipeTitle');
+    const ingredientsInput = document.getElementById('recipeIngredients');
+    
+    if (!titleInput.value || !ingredientsInput.value) {
+        alert("Por favor, preencha o nome e os ingredientes! 😊");
+        return;
+    }
+
     const recipes = JSON.parse(localStorage.getItem('myRecipes')) || [];
-    recipes.push(input.value);
+    recipes.push({
+        title: titleInput.value,
+        ingredients: ingredientsInput.value
+    });
+
     localStorage.setItem('myRecipes', JSON.stringify(recipes));
-    input.value = '';
+    
+    titleInput.value = '';
+    ingredientsInput.value = '';
     loadRecipes();
 }
+
 function loadRecipes() {
     const container = document.getElementById('postit-container');
     if (!container) return;
     container.innerHTML = '';
+    
     const recipes = JSON.parse(localStorage.getItem('myRecipes')) || [];
+    
     recipes.forEach((r, i) => {
         const div = document.createElement('div');
         div.className = 'postit';
-        div.innerHTML = `<span class="delete-postit" onclick="deleteRecipe(${i})">✖</span> ${r}`;
+        div.innerHTML = `
+            <span class="delete-postit" onclick="deleteRecipe(${i})">✖</span>
+            <strong style="display: block; margin-bottom: 5px; border-bottom: 1px solid rgba(0,0,0,0.1);">${r.title}</strong>
+            <p style="font-size: 0.85rem; white-space: pre-wrap; margin: 0;">${r.ingredients}</p>
+        `;
         container.appendChild(div);
     });
 }
+
 function deleteRecipe(i) {
-    const r = JSON.parse(localStorage.getItem('myRecipes'));
-    r.splice(i, 1);
-    localStorage.setItem('myRecipes', JSON.stringify(r));
-    loadRecipes();
+    if(confirm("Deseja apagar esta receita? 🗑️")) {
+        const r = JSON.parse(localStorage.getItem('myRecipes'));
+        r.splice(i, 1);
+        localStorage.setItem('myRecipes', JSON.stringify(r));
+        loadRecipes();
+    }
 }
 
 // --- NAVEGAÇÃO ---

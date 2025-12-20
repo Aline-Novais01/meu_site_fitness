@@ -1,11 +1,16 @@
 body {
-    background-image: url('imagens/urso.jpg'); /* Verifique se o nome é urso.jpg ou ursinho.jpg */
+    background-color: #f0f2f5; /* Cor de fundo caso a imagem não carregue */
+    background-image: url('imagens/urso.jpg'); 
     background-size: cover;
     background-attachment: fixed;
     background-position: center;
-    font-family: 'Segoe UI', sans-serif;
-    display: flex; justify-content: center; align-items: center;
-    min-height: 100vh; margin: 0;
+    background-repeat: no-repeat;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
 }
 .container { width: 95%; max-width: 500px; margin: 20px 0; }
 .main-title { color: #4b0082; text-align: center; background: rgba(255,255,255,0.8); border-radius: 15px; padding: 15px; }
