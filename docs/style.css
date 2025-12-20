@@ -1,10 +1,11 @@
 body {
-    background-image: url('ursinho') !important; 
+    background-image: url('fundo.jpg'); /* Nome exato que você deu ao arquivo */
     background-size: cover;
     background-attachment: fixed;
     background-position: center;
     background-repeat: no-repeat;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #fce4ec; /* Cor de fundo caso a imagem falhe */
+    font-family: 'Segoe UI', sans-serif;
     display: flex;
     justify-content: center;
     align-items: center;

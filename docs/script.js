@@ -151,24 +151,20 @@ function saveDayData() {
 
 // --- RECEITAS (POST-ITS) ---
 function addRecipe() {
-    const titleInput = document.getElementById('recipeTitle');
-    const ingredientsInput = document.getElementById('recipeIngredients');
+    const title = document.getElementById('recipeTitle').value;
+    const ingredients = document.getElementById('recipeIngredients').value;
     
-    if (!titleInput.value || !ingredientsInput.value) {
-        alert("Por favor, preencha o nome e os ingredientes! 😊");
+    if (!title || !ingredients) {
+        alert("Preencha o nome da receita e os ingredientes! 🌸");
         return;
     }
 
     const recipes = JSON.parse(localStorage.getItem('myRecipes')) || [];
-    recipes.push({
-        title: titleInput.value,
-        ingredients: ingredientsInput.value
-    });
-
+    recipes.push({ title, ingredients });
     localStorage.setItem('myRecipes', JSON.stringify(recipes));
     
-    titleInput.value = '';
-    ingredientsInput.value = '';
+    document.getElementById('recipeTitle').value = '';
+    document.getElementById('recipeIngredients').value = '';
     loadRecipes();
 }
 
