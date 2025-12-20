@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Meu Painel - Aline</title>
+    <title>Meu Painel Pessoal - Aline</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -11,12 +11,13 @@
         <h1 class="main-title">Meu Painel Pessoal</h1>
 
         <div class="water-tracker">
-            <h3>💧 Hidratação</h3>
+            <h3>💧 Hidratação (Copos 250ml)</h3>
             <div class="water-controls">
                 <button onclick="changeWater(-1)">-</button>
-                <span id="water-count">0</span> Copos
+                <span id="water-ml">0</span> ml
                 <button onclick="changeWater(1)">+</button>
             </div>
+            <p><small id="water-count">0</small> copos tomados</p>
         </div>
         
         <div class="tabs-container">
@@ -28,13 +29,13 @@
             <div id="tarefas" class="tab-content">
                 <div class="input-group">
                     <input type="text" id="taskInput" placeholder="Nova tarefa...">
-                    <button class="add-btn" onclick="addTask()">Add</button>
+                    <button class="add-btn" onclick="addTask()">Adicionar</button>
                 </div>
                 <ul id="taskList"></ul>
             </div>
 
             <div id="calendario" class="tab-content" style="display:none;">
-                <label>Escolha o que registrar:</label>
+                <label>Escolha a categoria:</label>
                 <select id="categorySelect" onchange="generateCalendar()">
                     <option value="treino">💪 Treino</option>
                     <option value="estudo">📚 Estudo</option>
@@ -46,8 +47,13 @@
 
                 <div id="registro-dia" class="registro-container" style="display:none;">
                     <h4 id="data-selecionada"></h4>
-                    <div class="status-check">
-                        <input type="checkbox" id="dayDone"> <label>Concluído?</label>
+                    <div class="status-options">
+                        <label>Status:</label>
+                        <select id="dayStatus">
+                            <option value="none">Pendente</option>
+                            <option value="done">✅ Concluído</option>
+                            <option value="fail">❌ Não Concluído</option>
+                        </select>
                     </div>
                     <textarea id="input-detalhes" placeholder="Notas sobre hoje..."></textarea>
                     <button class="save-btn" onclick="saveDayData()">Salvar Registro</button>

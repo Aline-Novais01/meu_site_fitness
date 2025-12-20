@@ -1,29 +1,66 @@
 let selectedDay = null;
 
-// TAREFAS
+// CARREGAR DADOS AO INICIAR
+window.onload = () => {
+    loadTasks();
+    updateWaterDisplay();
+};
+
+// --- TAREFAS ---
 function addTask() {
     const input = document.getElementById('taskInput');
     if (!input.value) return;
-    const taskList = document.getElementById('taskList');
-    const li = document.createElement('li');
-    li.className = 'task-item';
-    li.innerHTML = `<input type="checkbox" onchange="toggleTask(this)"> <span>${input.value}</span>`;
-    taskList.appendChild(li);
+    const tasks = JSON.parse(localStorage.getItem('myTasks')) || [];
+    tasks.push({ text: input.value, done: false });
+    localStorage.setItem('myTasks', JSON.stringify(tasks));
     input.value = '';
+    loadTasks();
 }
 
-function toggleTask(checkbox) {
-    checkbox.parentElement.classList.toggle('done');
+function loadTasks() {
+    const taskList = document.getElementById('taskList');
+    taskList.innerHTML = '';
+    const tasks = JSON.parse(localStorage.getItem('myTasks')) || [];
+    tasks.forEach((task, index) => {
+        const li = document.createElement('li');
+        li.className = `task-item ${task.done ? 'done' : ''}`;
+        li.innerHTML = `
+            <input type="checkbox" ${task.done ? 'checked' : ''} onchange="toggleTask(${index})">
+            <span class="task-text">${task.text}</span>
+            <button class="delete-btn" onclick="deleteTask(${index})">X</button>
+        `;
+        taskList.appendChild(li);
+    });
 }
 
-// ÁGUA
-let water = 0;
+function toggleTask(index) {
+    const tasks = JSON.parse(localStorage.getItem('myTasks'));
+    tasks[index].done = !tasks[index].done;
+    localStorage.setItem('myTasks', JSON.stringify(tasks));
+    loadTasks();
+}
+
+function deleteTask(index) {
+    const tasks = JSON.parse(localStorage.getItem('myTasks'));
+    tasks.splice(index, 1);
+    localStorage.setItem('myTasks', JSON.stringify(tasks));
+    loadTasks();
+}
+
+// --- ÁGUA (250ml) ---
+let waterCount = parseInt(localStorage.getItem('waterCount')) || 0;
 function changeWater(val) {
-    water = Math.max(0, water + val);
-    document.getElementById('water-count').innerText = water;
+    waterCount = Math.max(0, waterCount + val);
+    localStorage.setItem('waterCount', waterCount);
+    updateWaterDisplay();
 }
 
-// CALENDÁRIOS POR CATEGORIA
+function updateWaterDisplay() {
+    document.getElementById('water-count').innerText = waterCount;
+    document.getElementById('water-ml').innerText = waterCount * 250;
+}
+
+// --- CALENDÁRIO ---
 function showTab(tabId) {
     document.querySelectorAll('.tab-content').forEach(t => t.style.display = 'none');
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -39,8 +76,11 @@ function generateCalendar() {
     for (let i = 1; i <= 31; i++) {
         const day = document.createElement('div');
         day.className = 'calendar-day';
-        const savedData = JSON.parse(localStorage.getItem(`${category}-${i}`));
-        if (savedData && savedData.done) day.classList.add('completed');
+        const data = JSON.parse(localStorage.getItem(`${category}-${i}`));
+        if (data) {
+            if (data.status === 'done') day.classList.add('completed');
+            if (data.status === 'fail') day.classList.add('failed');
+        }
         day.innerText = i;
         day.onclick = () => openDay(i, category);
         grid.appendChild(day);
@@ -51,18 +91,18 @@ function openDay(dia, cat) {
     selectedDay = dia;
     document.getElementById('registro-dia').style.display = 'block';
     document.getElementById('data-selecionada').innerText = `${cat.toUpperCase()} - Dia ${dia}`;
-    const data = JSON.parse(localStorage.getItem(`${cat}-${dia}`)) || { done: false, note: '' };
-    document.getElementById('dayDone').checked = data.done;
+    const data = JSON.parse(localStorage.getItem(`${cat}-${dia}`)) || { status: 'none', note: '' };
+    document.getElementById('dayStatus').value = data.status;
     document.getElementById('input-detalhes').value = data.note;
 }
 
 function saveDayData() {
     const category = document.getElementById('categorySelect').value;
     const data = {
-        done: document.getElementById('dayDone').checked,
+        status: document.getElementById('dayStatus').value,
         note: document.getElementById('input-detalhes').value
     };
     localStorage.setItem(`${category}-${selectedDay}`, JSON.stringify(data));
-    alert("Salvo!");
     generateCalendar();
+    alert("Dados salvos!");
 }
