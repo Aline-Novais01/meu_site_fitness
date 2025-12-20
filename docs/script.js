@@ -1,51 +1,68 @@
 let selectedDay = null;
 
+// TAREFAS
+function addTask() {
+    const input = document.getElementById('taskInput');
+    if (!input.value) return;
+    const taskList = document.getElementById('taskList');
+    const li = document.createElement('li');
+    li.className = 'task-item';
+    li.innerHTML = `<input type="checkbox" onchange="toggleTask(this)"> <span>${input.value}</span>`;
+    taskList.appendChild(li);
+    input.value = '';
+}
+
+function toggleTask(checkbox) {
+    checkbox.parentElement.classList.toggle('done');
+}
+
+// ÁGUA
+let water = 0;
+function changeWater(val) {
+    water = Math.max(0, water + val);
+    document.getElementById('water-count').innerText = water;
+}
+
+// CALENDÁRIOS POR CATEGORIA
 function showTab(tabId) {
     document.querySelectorAll('.tab-content').forEach(t => t.style.display = 'none');
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
     document.getElementById(tabId).style.display = 'block';
     event.currentTarget.classList.add('active');
-    if(tabId === 'fitness') generateCalendar();
+    if(tabId === 'calendario') generateCalendar();
 }
 
 function generateCalendar() {
+    const category = document.getElementById('categorySelect').value;
     const grid = document.getElementById('calendar-grid');
     grid.innerHTML = '';
     for (let i = 1; i <= 31; i++) {
         const day = document.createElement('div');
         day.className = 'calendar-day';
-        if (localStorage.getItem(`fit-${i}`)) day.classList.add('has-data');
+        const savedData = JSON.parse(localStorage.getItem(`${category}-${i}`));
+        if (savedData && savedData.done) day.classList.add('completed');
         day.innerText = i;
-        day.onclick = () => {
-            selectedDay = i;
-            document.getElementById('registro-dia').style.display = 'block';
-            document.getElementById('data-selecionada').innerText = `Registros do Dia ${i}`;
-            const data = JSON.parse(localStorage.getItem(`fit-${i}`)) || { treino: '', receita: '' };
-            document.getElementById('input-treino').value = data.treino;
-            document.getElementById('input-receita').value = data.receita;
-        };
+        day.onclick = () => openDay(i, category);
         grid.appendChild(day);
     }
 }
 
-function saveFitnessData() {
-    const data = {
-        treino: document.getElementById('input-treino').value,
-        receita: document.getElementById('input-receita').value
-    };
-    localStorage.setItem(`fit-${selectedDay}`, JSON.stringify(data));
-    alert("Dados salvos no seu diário!");
-    generateCalendar();
+function openDay(dia, cat) {
+    selectedDay = dia;
+    document.getElementById('registro-dia').style.display = 'block';
+    document.getElementById('data-selecionada').innerText = `${cat.toUpperCase()} - Dia ${dia}`;
+    const data = JSON.parse(localStorage.getItem(`${cat}-${dia}`)) || { done: false, note: '' };
+    document.getElementById('dayDone').checked = data.done;
+    document.getElementById('input-detalhes').value = data.note;
 }
 
-function addTask() {
-    const val = document.getElementById('taskInput').value;
-    if (val) {
-        const li = document.createElement('li');
-        li.innerText = val;
-        li.style.textAlign = 'left';
-        li.style.padding = '5px';
-        document.getElementById('taskList').appendChild(li);
-        document.getElementById('taskInput').value = '';
-    }
+function saveDayData() {
+    const category = document.getElementById('categorySelect').value;
+    const data = {
+        done: document.getElementById('dayDone').checked,
+        note: document.getElementById('input-detalhes').value
+    };
+    localStorage.setItem(`${category}-${selectedDay}`, JSON.stringify(data));
+    alert("Salvo!");
+    generateCalendar();
 }

@@ -3,29 +3,54 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Meu Diário Fitness - Aline</title>
+    <title>Meu Painel - Aline</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <div class="container">
-        <h1 class="main-title">Treino & Receitas</h1>
+        <h1 class="main-title">Meu Painel Pessoal</h1>
+
+        <div class="water-tracker">
+            <h3>💧 Hidratação</h3>
+            <div class="water-controls">
+                <button onclick="changeWater(-1)">-</button>
+                <span id="water-count">0</span> Copos
+                <button onclick="changeWater(1)">+</button>
+            </div>
+        </div>
+        
         <div class="tabs-container">
             <button class="tab-btn active" onclick="showTab('tarefas')">Tarefas</button>
-            <button class="tab-btn" onclick="showTab('fitness')">Calendário Fitness</button>
+            <button class="tab-btn" onclick="showTab('calendario')">Calendários</button>
         </div>
+
         <div class="content-box">
             <div id="tarefas" class="tab-content">
-                <input type="text" id="taskInput" placeholder="O que fazer hoje?">
-                <button class="add-btn" onclick="addTask()">Adicionar</button>
+                <div class="input-group">
+                    <input type="text" id="taskInput" placeholder="Nova tarefa...">
+                    <button class="add-btn" onclick="addTask()">Add</button>
+                </div>
                 <ul id="taskList"></ul>
             </div>
-            <div id="fitness" class="tab-content" style="display:none;">
+
+            <div id="calendario" class="tab-content" style="display:none;">
+                <label>Escolha o que registrar:</label>
+                <select id="categorySelect" onchange="generateCalendar()">
+                    <option value="treino">💪 Treino</option>
+                    <option value="estudo">📚 Estudo</option>
+                    <option value="leitura">📖 Leitura</option>
+                    <option value="receita">🥗 Receitas</option>
+                </select>
+
                 <div id="calendar-grid" class="calendar-grid"></div>
+
                 <div id="registro-dia" class="registro-container" style="display:none;">
                     <h4 id="data-selecionada"></h4>
-                    <textarea id="input-treino" placeholder="💪 Descreva seu treino..."></textarea>
-                    <textarea id="input-receita" placeholder="🥗 O que você comeu?"></textarea>
-                    <button class="save-btn" onclick="saveFitnessData()">Salvar no Diário</button>
+                    <div class="status-check">
+                        <input type="checkbox" id="dayDone"> <label>Concluído?</label>
+                    </div>
+                    <textarea id="input-detalhes" placeholder="Notas sobre hoje..."></textarea>
+                    <button class="save-btn" onclick="saveDayData()">Salvar Registro</button>
                 </div>
             </div>
         </div>
