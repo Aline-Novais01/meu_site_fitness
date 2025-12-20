@@ -24,40 +24,86 @@ function updateWaterDisplay() {
 }
 
 // --- CATEGORIAS PERSONALIZADAS ---
+let lastSelectedCategory = "treino";
+
 function loadCategories() {
     const select = document.getElementById('categorySelect');
-    // Carrega as categorias ou usa as padrão se estiver vazio
-    let savedCats = JSON.parse(localStorage.getItem('customCategories'));
-    if (!savedCats || savedCats.length === 0) {
-        savedCats = ["treino", "estudo", "leitura"];
-        localStorage.setItem('customCategories', JSON.stringify(savedCats));
-    }
+    let savedCats = JSON.parse(localStorage.getItem('customCategories')) || ["treino", "estudo", "leitura"];
     
     select.innerHTML = '';
+
+    // Opção de exclusão (sempre no topo para facilitar)
+    const delOpt = document.createElement('option');
+    delOpt.value = "DELETE_CURRENT";
+    delOpt.innerText = "🗑️ Excluir Categoria Selecionada";
+    select.appendChild(delOpt);
+
+    // Linha divisória
+    const sep = document.createElement('option');
+    sep.disabled = true;
+    sep.innerText = "──────────";
+    select.appendChild(sep);
+
+    // Renderiza as categorias reais
     savedCats.forEach(cat => {
         const opt = document.createElement('option');
         opt.value = cat.toLowerCase();
         opt.innerText = cat.charAt(0).toUpperCase() + cat.slice(1);
+        // Mantém a categoria anterior selecionada
+        if (opt.value === lastSelectedCategory) opt.selected = true;
         select.appendChild(opt);
     });
 
-    // Linha divisória visual
-    const separator = document.createElement('option');
-    separator.disabled = true;
-    separator.innerText = "──────────";
-    select.appendChild(separator);
-
-    // Opção para Adicionar
+    // Opção para Adicionar nova
     const addOpt = document.createElement('option');
     addOpt.value = "ADD_NEW";
-    addOpt.innerText = "➕ Adicionar Nova";
+    addOpt.innerText = "➕ Adicionar Nova Categoria";
     select.appendChild(addOpt);
+}
 
-    // Opção para Excluir
-    const delOpt = document.createElement('option');
-    delOpt.value = "DELETE_CURRENT";
-    delOpt.innerText = "🗑️ Excluir Categoria Atual";
-    select.appendChild(delOpt);
+function handleCategoryChange() {
+    const select = document.getElementById('categorySelect');
+    let savedCats = JSON.parse(localStorage.getItem('customCategories')) || ["treino", "estudo", "leitura"];
+    const val = select.value;
+
+    if (val === "ADD_NEW") {
+        const newCat = prompt("Digite o nome da nova categoria:");
+        if (newCat && newCat.trim() !== "") {
+            const cleanName = newCat.trim();
+            savedCats.push(cleanName);
+            localStorage.setItem('customCategories', JSON.stringify(savedCats));
+            lastSelectedCategory = cleanName.toLowerCase();
+            loadCategories();
+        } else {
+            select.value = lastSelectedCategory;
+        }
+    } 
+    else if (val === "DELETE_CURRENT") {
+        if (savedCats.length <= 1) {
+            alert("Você não pode excluir todas as categorias! 🌸");
+            select.value = lastSelectedCategory;
+            return;
+        }
+
+        const confirmDel = confirm(`Deseja mesmo excluir a categoria "${lastSelectedCategory.toUpperCase()}"?`);
+        if (confirmDel) {
+            // Filtra a lista removendo a que estava selecionada
+            const updatedCats = savedCats.filter(c => c.toLowerCase() !== lastSelectedCategory);
+            localStorage.setItem('customCategories', JSON.stringify(updatedCats));
+            // Define a nova categoria ativa como a primeira da lista que sobrou
+            lastSelectedCategory = updatedCats[0].toLowerCase();
+            loadCategories();
+            alert("Categoria removida! 👍");
+        } else {
+            select.value = lastSelectedCategory;
+        }
+    } 
+    else {
+        // Se for uma categoria normal, atualiza qual foi a última selecionada
+        lastSelectedCategory = val;
+    }
+    
+    renderCalendar();
 }
 
 function handleCategoryChange() {
