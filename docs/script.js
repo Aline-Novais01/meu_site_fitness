@@ -28,7 +28,6 @@ function loadCategories() {
     const select = document.getElementById('categorySelect');
     const savedCats = JSON.parse(localStorage.getItem('customCategories')) || ["treino", "estudo", "leitura"];
     
-    // Limpa e recarrega as opções
     select.innerHTML = '';
     savedCats.forEach(cat => {
         const opt = document.createElement('option');
@@ -37,13 +36,42 @@ function loadCategories() {
         select.appendChild(opt);
     });
 
-    // Opção especial para adicionar nova
+    // Opção para Adicionar
     const addOpt = document.createElement('option');
     addOpt.value = "ADD_NEW";
-    addOpt.innerText = "➕ Adicionar Nova Categoria";
+    addOpt.innerText = "➕ Adicionar Nova";
     select.appendChild(addOpt);
+
+    // Opção para Excluir a selecionada
+    const delOpt = document.createElement('option');
+    delOpt.value = "DELETE_CURRENT";
+    delOpt.innerText = "🗑️ Excluir Categoria Atual";
+    select.appendChild(delOpt);
 }
 
+function handleCategoryChange() {
+    const select = document.getElementById('categorySelect');
+    const savedCats = JSON.parse(localStorage.getItem('customCategories')) || ["treino", "estudo", "leitura"];
+
+    if (select.value === "ADD_NEW") {
+        const newCat = prompt("Nome da nova categoria:");
+        if (newCat) {
+            savedCats.push(newCat);
+            localStorage.setItem('customCategories', JSON.stringify(savedCats));
+            loadCategories();
+            select.value = newCat.toLowerCase();
+        }
+    } else if (select.value === "DELETE_CURRENT") {
+        const catToDelete = prompt("Digite o nome da categoria que deseja excluir para confirmar:");
+        if (catToDelete) {
+            const updatedCats = savedCats.filter(c => c.toLowerCase() !== catToDelete.toLowerCase());
+            localStorage.setItem('customCategories', JSON.stringify(updatedCats));
+            loadCategories();
+            alert("Categoria removida! 👍");
+        }
+    }
+    renderCalendar();
+}
 function handleCategoryChange() {
     const select = document.getElementById('categorySelect');
     if (select.value === "ADD_NEW") {
