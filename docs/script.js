@@ -56,8 +56,13 @@ function changeWater(val) {
 }
 
 function updateWaterDisplay() {
-    document.getElementById('water-count').innerText = waterCount;
-    document.getElementById('water-ml').innerText = waterCount * 250;
+    const mlElement = document.getElementById('water-ml'); // Verifica se o ID é este
+    const countElement = document.getElementById('water-count');
+    
+    if (mlElement && countElement) {
+        countElement.innerText = waterCount;
+        mlElement.innerText = waterCount * 250; // Faz o cálculo de 250ml
+    }
 }
 
 // --- CALENDÁRIO ---
@@ -98,11 +103,22 @@ function openDay(dia, cat) {
 
 function saveDayData() {
     const category = document.getElementById('categorySelect').value;
+    const statusValue = document.getElementById('dayStatus').value;
+    const noteValue = document.getElementById('input-detalhes').value;
+
+    if (!selectedDay) {
+        alert("Por favor, clique em um dia do calendário primeiro!");
+        return;
+    }
+
     const data = {
-        status: document.getElementById('dayStatus').value,
-        note: document.getElementById('input-detalhes').value
+        status: statusValue,
+        note: noteValue
     };
+
+    // Salva no LocalStorage
     localStorage.setItem(`${category}-${selectedDay}`, JSON.stringify(data));
-    generateCalendar();
-    alert("Dados salvos!");
+    
+    alert("Salvo com sucesso!");
+    generateCalendar(); // Atualiza as cores (verde/vermelho) imediatamente
 }
